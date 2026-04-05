@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EV Truck Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: url("https://wallpaperaccess.com/full/520910.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: #000;
+      font-family: 'Rubik', sans-serif;
+      transition: background-color 0.6s ease, color 0.6s ease;
+    }
+
+    .toggle-container {
+      text-align: right;
+      padding: 10px 20px 0 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 70px;
+      height: 34px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      background-color: #ccc;
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      transition: background-color 0.4s ease-in-out;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "🌞";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: transform 0.4s ease-in-out;
+    }
+
+    input:checked + .slider {
+      background-color: #444;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(36px) rotate(360deg);
+      content: "🌙";
+    }
+
+    .map-container {
+      height: 600px;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    @media (max-width: 576px) {
+      .map-container {
+        height: 400px;
+      }
+    }
+
+    .section-card {
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      padding: 20px;
+      margin-bottom: 30px;
+      transition: transform 0.3s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .route-badge {
+      background-color: #1abc9c;
+      color: white;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    .route-badge:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 12px rgba(26, 188, 156, 0.6);
+      background-color: #16a085;
+    }
+
+    #theme-style {
+      transition: all 0.6s ease;
+    }
+
+    .list-group-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    h2, h5 {
+      font-weight: bold;
+    }
+
+    .img-fluid {
+      transition: transform 0.3s ease;
+      border-radius: 15px;
+    }
+
+    .img-fluid:hover {
+      transform: scale(1.05);
+    }
+  </style>
+
+  <!-- Default Theme -->
+  <style id="theme-style">
+    body {
+      background: #f4f7fa;
+      color: #000;
+    }
+
+    .section-card, .list-group-item {
+      background: #fff;
+      color: #000;
+      border-color: #ddd;
+    }
+
+    h2, h5 {
+      color: #000;
+    }
+
+    .route-badge {
+      background-color: #1abc9c;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dark Mode Toggle -->
+  <div class="toggle-container">
+    <label class="switch">
+      <input type="checkbox" id="theme-toggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="container my-4">
+    <h2 class="text-center mb-4">EV Truck Route Dashboard</h2>
+
+    <div class="map-container mb-5">
+      {{ map|safe }}
+    </div>
+
+    <!-- Available Routes Section -->
+    <div class="section-card text-center">
+      <h5 class="mb-3">🚚 Available Routes</h5>
+      <div class="d-flex flex-wrap justify-content-center">
+        {% for route in routes %}
+          <span class="route-badge" data-name="{{ route.name }}">{{ route.name }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Route Info Section -->
+    <div id="route-info" class="section-card" style="display: none;">
+      <h5 id="route-title"></h5>
+      <p id="route-description"></p>
+    </div>
+
+    <!-- Dynamic Route Data -->
+    <div id="route-data" style="display: none;">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="section-card">
+            <h5>⚡ Charging Stations</h5>
+            <ul id="charging-list"></ul>
+          </div>
+          <div class="section-card">
+            <h5>🔌 Substations</h5>
+            <ul id="substation-list"></ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="section-card">
+            <h5>🌱 Renewable Energy Sites</h5>
+            <ul id="renewable-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Estimations -->
+    <div class="section-card text-center">
+      <h2>🚛 ROUTES</h2>
+      <p style="font-size: 32px; font-weight: bold; color: #e74c3c;">{{ estimated_trucks }}</p>
+    </div>
+
+    <!-- Info Section -->
+    <div class="container mt-4">
+      <h2>{{ etruck_info.title }}</h2>
+      <p>{{ etruck_info.summary }}</p>
+      <ul>
+        {% for feature in etruck_info.features %}
+          <li>{{ feature }}</li>
+        {% endfor %}
+      </ul>
+      <div class="row">
+        {% for image in etruck_info.images %}
+          <div class="col-md-4 col-12">
+            <img src="{{ image.src }}" alt="{{ image.alt }}" class="img-fluid shadow mb-3">
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Estimations -->
+  <div class="section-card container mt-5">
+    <h4 class="mb-3 text-dark">🚛 Live Truck Estimations <span class="spinner-grow spinner-grow-sm text-danger" role="status"></span></h4>
+    <div class="list-group live-truck-list">
+      {% for route in routes %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div><i class="fas fa-road mr-2 text-primary"></i> {{ route.name }}</div>
+          <span class="badge badge-pill badge-danger" id="truck-count-{{ loop.index }}">
+            {{ live_estimations[route.name] }}
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+
+<!-- Route Summary Section -->
+<div class="section-card container mt-5">
+  <h4 class="mb-3 text-dark">🧭 Route Summary </h4>
+  <div class="list-group route-summary-list">
+    {% for summary in route_summaries %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <i class="fas fa-road mr-2 text-success"></i>
+        <strong>{{ summary.name }}</strong><br>
+        <small class="text-muted">
+          Distance: {{ summary.distance_km }} km |
+          Time: {{ summary.travel_time_min }} min
+        </small>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+
+<div class="container my-5">
+  <div class="card shadow">
+    <div class="card-header bg-info text-white">
+      <h5 class="mb-0">📈 Live Truck Estimation Trends</h5>
+    </div>
+    <div class="card-body">
+      <canvas id="truckTrendChart" height="120"></canvas>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <!-- Font Awesome -->
+  <script src="https://kit.fontawesome.com/a2e0e1f5c1.js" crossorigin="anonymous"></script>
+
+  <!-- JavaScript Logic -->
+  <script>
+    const toggle = document.getElementById('theme-toggle');
+    const themeStyle = document.getElementById('theme-style');
+
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        themeStyle.innerHTML = `
+          body { background: #1e1e1e; color: #fff; }
+          .section-card, .list-group-item { background: #2c2c2c; color: #fff; border-color: #444; }
+          .route-badge { background-color: #27ae60; color: #fff; }
+          h2, h5 { color: #fff; }
+        `;
+      } else {
+        themeStyle.innerHTML = `
+          body { background: #f4f7fa; color: #000; }
+          .section-card, .list-group-item { background: #fff; color: #000; border-color: #ddd; }
+          .route-badge { background-color: #1abc9c; color: white; }
+          h2, h5 { color: #000; }
+        `;
+      }
+    });
+
+    const routeBadges = document.querySelectorAll('.route-badge');
+    const routeInfo = document.getElementById('route-info');
+    const routeTitle = document.getElementById('route-title');
+    const routeDescription = document.getElementById('route-description');
+    const routeData = document.getElementById('route-data');
+    const chargingList = document.getElementById('charging-list');
+    const substationList = document.getElementById('substation-list');
+    const renewableList = document.getElementById('renewable-list');
+
+    const routeDescriptions = {
+      {% for route in routes %}
+        "{{ route.name }}": "{{ route.description | escape }}",
+      {% endfor %}
+    };
+
+    const chargingSites = {{ charging | tojson }};
+    const substations = {{ substations | tojson }};
+    const renewables = {{ renewables | tojson }};
+
+    routeBadges.forEach(badge => {
+      badge.addEventListener('click', () => {
+        const name = badge.getAttribute('data-name');
+        routeTitle.innerText = name;
+        routeDescription.innerText = routeDescriptions[name] || "No description available.";
+
+        const filterByRoute = (items) => items.filter(item => item.route === name);
+
+        const renderList = (items, container, formatter) => {
+          container.innerHTML = '';
+          items.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = formatter(item);
+            container.appendChild(li);
+          });
+        };
+
+        renderList(filterByRoute(chargingSites), chargingList, item => `${item.name} (${item.reason})`);
+        renderList(filterByRoute(substations), substationList, item => `${item.name} (${item.voltage})`);
+        renderList(filterByRoute(renewables), renewableList, item => `${item.name} (${item.type})`);
+
+        routeInfo.style.display = 'block';
+        routeData.style.display = 'block';
+        routeInfo.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+
+
+let chartLabels = [];
+let chartDatasets = {};
+const routeNames = {{ routes | tojson }};
+
+// Initialize datasets for each route
+routeNames.forEach(route => {
+  chartDatasets[route.name] = {
+    label: route.name,
+    data: [],
+    borderWidth: 2,
+    fill: false,
+    tension: 0.1,
+    borderColor: getRandomColor()
+  };
+});
+
+const ctx = document.getElementById('truckTrendChart').getContext('2d');
+const truckChart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: chartLabels,
+    datasets: Object.values(chartDatasets)
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'bottom'
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Time' }
+      },
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: 'Truck Count' }
+      }
+    }
+  }
+});
+
+function getRandomColor() {
+  return 'hsl(' + Math.floor(Math.random() * 360) + ', 70%, 60%)';
+}
+
+function updateChart() {
+  fetch('/api/live_truck_data')
+    .then(response => response.json())
+    .then(data => {
+      const timestamp = data[0]?.time || new Date().toLocaleTimeString();
+      if (!chartLabels.includes(timestamp)) {
+        chartLabels.push(timestamp);
+        if (chartLabels.length > 10) chartLabels.shift(); // Keep max 10 points
+
+        data.forEach(d => {
+          if (chartDatasets[d.route]) {
+            chartDatasets[d.route].data.push(d.count);
+            if (chartDatasets[d.route].data.length > 10) {
+              chartDatasets[d.route].data.shift();
+            }
+          }
+        });
+
+        truckChart.update();
+      }
+    });
+}
+
+// Initial load + refresh every 60 seconds
+updateChart();
+setInterval(updateChart, 60000);
+
+
+
+  </script>
+</body>
+</html>

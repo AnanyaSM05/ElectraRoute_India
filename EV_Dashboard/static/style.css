@@ -1,0 +1,105 @@
+.truck-estimation-card {
+  background: linear-gradient(to right, #fdfbfb, #ebedee);
+  border: 1px solid #dcdde1;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease;
+}
+
+.truck-estimation-card:hover {
+  transform: scale(1.01);
+}
+
+.live-truck-list .truck-item {
+  background-color: #ffffff;
+  border-left: 4px solid #3498db;
+  transition: background 0.3s ease;
+}
+
+.live-truck-list .truck-item:hover {
+  background-color: #ecf0f1;
+}
+
+.truck-item .truck-text {
+  font-weight: 500;
+  font-size: 16px;
+  color: #34495e;
+}
+
+.animated-badge {
+  background-color: #e74c3c;
+  color: #fff;
+  font-weight: bold;
+  padding: 6px 12px;
+  font-size: 15px;
+  animation: pulse 1.5s infinite;
+  box-shadow: 0 0 0 rgba(231, 76, 60, 0.4);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+  }
+}
+
+
+
+/* available routes Add to your <style> section */
+.route-badge {
+  background-color: #1abc9c;
+  color: white;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  cursor: pointer;
+}
+
+.route-badge:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 10px rgba(26, 188, 156, 0.7), 0 0 20px rgba(26, 188, 156, 0.5);
+  background-color: #16a085;
+}
+
+/* Optional: subtle pulsing animation for all route badges */
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(26, 188, 156, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(26, 188, 156, 0.9);
+  }
+}
+
+.animated-glow {
+  animation: glowPulse 3s infinite;
+}
+
+
+.section-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+}
+
+.route-summary-list .list-group-item {
+  border-left: 4px solid #007bff;
+  transition: transform 0.2s ease;
+}
+
+.route-summary-list .list-group-item:hover {
+  transform: scale(1.01);
+  background-color: #f8f9fa;
+}
+
